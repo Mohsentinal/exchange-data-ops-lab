@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exchange-data-ops-lab"
+version = "0.1.0"
+description = "Async exchange market-data pipeline with SQL storage, microstructure metrics, monitoring, and edge validation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Mohsen Moghaddam"}]
+keywords = ["quant", "market-data", "asyncio", "sql", "microstructure", "trading-systems"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+dependencies = []
+
+[project.optional-dependencies]
+live = ["websockets>=12.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+exchange-simulate = "exchange_data_ops_lab.simulate:main"
+exchange-build-features = "exchange_data_ops_lab.build_features:main"
+exchange-edge-report = "exchange_data_ops_lab.edge_report:main"
+exchange-metrics-export = "exchange_data_ops_lab.metrics_export:main"
+exchange-collect-live = "exchange_data_ops_lab.collect_live:main"
+
+[tool.setuptools.packages.find]
+include = ["exchange_data_ops_lab*"]

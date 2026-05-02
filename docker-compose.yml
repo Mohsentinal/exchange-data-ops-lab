@@ -1,0 +1,10 @@
+services:
+  exchange-data-ops-lab:
+    build: .
+    volumes:
+      - .:/app
+    command: >
+      sh -c "python -m exchange_data_ops_lab.simulate --db data/sample_market.db --events 5000 &&
+             python -m exchange_data_ops_lab.build_features --db data/sample_market.db --out reports/features.csv &&
+             python -m exchange_data_ops_lab.edge_report --features reports/features.csv --out reports/edge_validation_summary.csv &&
+             python -m exchange_data_ops_lab.metrics_export --db data/sample_market.db --out reports/metrics.prom"

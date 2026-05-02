@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-sample-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run unit tests
+        run: python -m pytest
+
+      - name: Run deterministic sample pipeline
+        run: |
+          python -m exchange_data_ops_lab.simulate --db data/sample_market.db --events 5000 --symbol BTCUSDT
+          python -m exchange_data_ops_lab.build_features --db data/sample_market.db --out reports/features.csv
+          python -m exchange_data_ops_lab.edge_report --features reports/features.csv --out reports/edge_validation_summary.csv
+          python -m exchange_data_ops_lab.metrics_export --db data/sample_market.db --out reports/metrics.prom
+
+      - name: Upload generated reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-reports
+          path: |
+            reports/*.csv
+            reports/*.prom
